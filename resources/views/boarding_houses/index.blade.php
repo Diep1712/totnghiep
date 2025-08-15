@@ -224,12 +224,24 @@
   <!-- SIDEBAR -->
   <div class="sidebar">
     <div>
-      <div class="profile">
-        <img src="#" alt="avatar">
-        <div class="profile-name">
-          {{ optional(auth()->user())->first_name ?? optional(auth()->user())->username ?? 'Khách' }}
-        </div>
-      </div>
+    <div class="profile">
+  @php
+    $user = auth()->user();
+    $avatarPath = $user ? 'storage/users/' . $user->id . '.jpg' : null;
+    $hasAvatar = $avatarPath && file_exists(public_path($avatarPath));
+  @endphp
+
+  <img 
+    src="{{ $hasAvatar ? asset($avatarPath) : 'https://via.placeholder.com/48' }}" 
+    alt="avatar"
+    style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;"
+  >
+
+  <div class="profile-name">
+    {{ $user->first_name ?? $user->username ?? 'Khách' }}
+  </div>
+</div>
+
 
       <div class="menu-section">
         <a href="{{ route('user.home') }}" class="menu-item {{ request()->routeIs('user.home') ? 'active' : '' }}">
@@ -245,7 +257,7 @@
         <a href="{{ route('rooms.index', session('current_house_id') ?? 1) }}" class="menu-item {{ request()->routeIs('rooms.*') ? 'active' : '' }}">
           <i data-lucide="bed-double"></i>QL Phòng
         </a>
-        <a href="#" class="menu-item">
+        <a href="{{ route('tenants.index') }}" class="menu-item">
           <i data-lucide="users"></i>QL Người Thuê
         </a>
       </div>
@@ -262,19 +274,20 @@
 
       <div class="menu-section">
         <div class="section-title">Thống Kê</div>
-        <a href="#" class="menu-item">
+        <a href="{{ route('bills.index') }}" class="menu-item">
           <i data-lucide="file-text"></i>Hóa Đơn
         </a>
-        <a href="#" class="menu-item">
+        <a href="{{ route('reports.index') }}" class="menu-item">
           <i data-lucide="bar-chart"></i>Báo Cáo
         </a>
       </div>
     </div>
 
     <div class="button-group">
-      <a href="#" class="btn-side btn-green">
-        <i data-lucide="message-square-dots"></i> Tin nhắn
-      </a>
+    <a href="{{ route('chat.index') }}" class="btn-side btn-green">
+  <i data-lucide="message-square-dots"></i> Tin nhắn
+</a>
+
       <form method="POST" action="{{ route('logout') }}">
         @csrf
         <button type="submit" class="btn-side btn-gray">
@@ -307,7 +320,7 @@
           </div>
         </div>
         <div class="actions">
-          <a href="{{ route('rooms.index', $house->id) }}" class="btn rooms-btn">Danh sách phòng</a>
+          <a href="{{ route('rooms.i3ndex', $house->id) }}" class="btn rooms-btn">Danh sách phòng</a>
           <a href="{{ route('boarding-houses.edit', $house->id) }}" class="btn edit-btn">Sửa</a>
           <a href="{{ route('rooms.create', $house->id) }}" class="btn room-btn">+ Thêm phòng</a>
           <form method="POST" action="{{ route('boarding-houses.destroy', $house->id) }}" onsubmit="return confirm('Xoá nhà trọ này?');">

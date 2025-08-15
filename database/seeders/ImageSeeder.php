@@ -13,18 +13,28 @@ class ImageSeeder extends Seeder
         $images = [];
         $now = Carbon::now();
 
-        for ($postId = 1; $postId <= 9; $postId++) {
-            for ($i = 1; $i <= 4; $i++) {
-                $imageNumber = ($postId - 1) * 4 + $i;
+        $totalImages = 100;
+        $imagesPerPost = 4;
+        $totalPosts = (int) ceil($totalImages / $imagesPerPost);
+
+        $imageNumber = 1;
+
+        for ($postId = 1; $postId <= $totalPosts; $postId++) {
+            for ($i = 1; $i <= $imagesPerPost; $i++) {
+                if ($imageNumber > $totalImages) {
+                    break; // tránh vượt quá 100 ảnh
+                }
 
                 $images[] = [
                     'imageable_id'   => $postId,
                     'imageable_type' => 'App\Models\Post',
-                    'image_url'      => 'storage/posts/' . $imageNumber, // không có đuôi .jpg
+                    'image_url'      => 'storage/posts/' . $imageNumber . '.jpg',
                     'status'         => 1,
                     'created_at'     => $now,
                     'updated_at'     => $now,
                 ];
+
+                $imageNumber++;
             }
         }
 

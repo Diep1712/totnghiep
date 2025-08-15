@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <title>Danh sách Phòng Trọ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – Danh sách nhà trọ</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -72,6 +73,7 @@
       font-size: 14px;
       cursor: pointer;
       transition: 0.2s ease;
+      text-decoration: none;
     }
 
     .menu-item:hover {
@@ -85,29 +87,26 @@
       font-weight: 600;
     }
 
-    .button-group {
-      margin-top: auto;
+    .button-group form {
+      width: 100%;
     }
-    .btn-side i {
-  width: 18px;
-  height: 18px;
-}
 
-.btn-side {
-  width: 100%;
-  padding: 12px 16px;
-  margin-bottom: 10px;
-  font-weight: 600;
-  font-size: 14px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-}
+    .btn-side {
+      width: 100%;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      text-decoration: none;
+    }
 
     .btn-green {
       background-color: #00c853;
@@ -135,221 +134,208 @@
       margin: 0 auto;
     }
 
-    h1 {
+    .main h1 {
       font-size: 24px;
       font-weight: 700;
       margin-bottom: 32px;
-    }
-
-    .rooms-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
-    }
-
-    .rooms-header a {
-      padding: 10px 18px;
-      font-size: 14px;
-      font-weight: 600;
-      border: none;
-      border-radius: 8px;
-      background: #6c757d;
-      color: #fff;
-      text-decoration: none;
-    }
-
-    .rooms-list {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .room-card {
-      background: #fff;
-      border: 1px solid #e0e0e0;
-      border-radius: 12px;
-      padding: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-    }
-
-    .room-info {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 14px;
-    }
-
-    .room-info span {
-      display: block;
-    }
-
-    .room-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .room-actions form {
-      display: inline;
     }
 
     .btn {
-      padding: 8px 16px;
-      font-size: 14px;
+      padding: 10px 16px;
       font-weight: 600;
-      border: none;
       border-radius: 8px;
+      border: none;
+      font-size: 14px;
       cursor: pointer;
       text-decoration: none;
     }
 
-    .btn-delete {
-      background: #e53935;
+    .btn-primary {
+      background: linear-gradient(to right,#00dbde,#fc00ff);
       color: #fff;
     }
 
-    .btn-edit {
-      background: #1e88e5;
-      color: #fff;
+    .card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.05);
+      transition: transform .2s;
     }
 
-    .btn-history {
-      background: #26a69a;
-      color: #fff;
+    .card:hover {
+      transform: translateY(-2px);
     }
 
-    .btn:hover {
-      opacity: 0.9;
+    .card-left {
+      display: flex;
+      align-items: flex-start;
     }
 
-    @media (max-width: 600px) {
-      .room-card {
-        flex-direction: column;
-        align-items: flex-start;
-      }
+    .thumb {
+      width: 140px;
+      height: 100px;
+      border-radius: 8px;
+      object-fit: cover;
+      margin-right: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.1);
+    }
 
-      .room-actions {
-        margin-top: 16px;
-      }
+    .info h3 {
+      font-size: 18px;
+      margin: 0 0 8px;
+    }
+
+    .info p {
+      font-size: 14px;
+      margin: 4px 0;
+      color: #555;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 150px;
+    }
+
+    .edit-btn { background: #1890ff; color: #fff; }
+    .room-btn { background: #41a317; color: #fff; }
+    .del-btn { background: #ff4d4f; color: #fff; }
+    .rooms-btn { background: #ff9800; color: #fff; }
+
+    @media(max-width:768px) {
+      .main { padding: 24px; width: 100%; }
+      .actions { width: 100%; flex-direction: row; flex-wrap: wrap; }
+      .actions .btn { flex: 1; }
     }
   </style>
 </head>
 <body>
 
-<!-- SIDEBAR -->
-<div class="sidebar">
-  <div>
-    <!-- PROFILE -->
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div>
     <div class="profile">
-      <img src="#" alt="avatar">
-      <div class="profile-name">
-        {{ optional(auth()->user())->first_name ?? optional(auth()->user())->username ?? 'Khách' }}
+  @php
+    $user = auth()->user();
+    $avatarPath = $user ? 'storage/users/' . $user->id . '.jpg' : null;
+    $hasAvatar = $avatarPath && file_exists(public_path($avatarPath));
+  @endphp
+
+  <img 
+    src="{{ $hasAvatar ? asset($avatarPath) : 'https://via.placeholder.com/48' }}" 
+    alt="avatar"
+    style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;"
+  >
+
+  <div class="profile-name">
+    {{ $user->first_name ?? $user->username ?? 'Khách' }}
+  </div>
+</div>
+
+
+      <div class="menu-section">
+        <a href="{{ route('user.home') }}" class="menu-item {{ request()->routeIs('user.home') ? 'active' : '' }}">
+          <i data-lucide="home"></i>Trang Chủ
+        </a>
+      </div>
+
+      <div class="menu-section">
+        <div class="section-title">Quản Trị</div>
+        <a href="{{ route('boarding-houses.index') }}" class="menu-item {{ request()->routeIs('boarding-houses.*') ? 'active' : '' }}">
+          <i data-lucide="home"></i>QL Nhà Trọ
+        </a>
+        <a href="{{ route('rooms.index', session('current_house_id') ?? 1) }}" class="menu-item {{ request()->routeIs('rooms.*') ? 'active' : '' }}">
+          <i data-lucide="bed-double"></i>QL Phòng
+        </a>
+        <a href="{{ route('tenants.index') }}" class="menu-item">
+          <i data-lucide="users"></i>QL Người Thuê
+        </a>
+      </div>
+
+      <div class="menu-section">
+        <div class="section-title">Đăng Bài</div>
+        <a href="{{ route('posts.index') }}" class="menu-item {{ request()->routeIs('posts.index') ? 'active' : '' }}">
+          <i data-lucide="list"></i>QL Tin
+        </a>
+        <a href="{{ route('posts.create') }}" class="menu-item {{ request()->routeIs('posts.create') ? 'active' : '' }}">
+          <i data-lucide="plus-square"></i>Đăng Tin
+        </a>
+      </div>
+
+      <div class="menu-section">
+        <div class="section-title">Thống Kê</div>
+        <a href="{{ route('bills.index') }}" class="menu-item">
+          <i data-lucide="file-text"></i>Hóa Đơn
+        </a>
+        <a href="{{ route('reports.index') }}" class="menu-item">
+          <i data-lucide="bar-chart"></i>Báo Cáo
+        </a>
       </div>
     </div>
 
-    <!-- MENU: TRANG CHỦ -->
-    <div class="menu-section">
-      <a href="{{ route('user.home') }}" class="menu-item {{ request()->routeIs('user.home') ? 'active' : '' }}">
-        <i data-lucide="home"></i>Trang Chủ
-      </a>
-    </div>
-
-    <!-- MENU: QUẢN TRỊ -->
-    <div class="menu-section">
-      <div class="section-title">Quản Trị</div>
-      <a href="{{ route('boarding-houses.index') }}" class="menu-item {{ request()->routeIs('boarding-houses.*') ? 'active' : '' }}">
-        <i data-lucide="home"></i>QL Nhà Trọ
-      </a>
-      <a href="{{ route('rooms.index', session('current_house_id') ?? 1) }}" class="menu-item {{ request()->routeIs('rooms.*') ? 'active' : '' }}">
-        <i data-lucide="bed-double"></i>QL Phòng
-      </a>
-      <a href="#" class="menu-item">
-        <i data-lucide="users"></i>QL Người Thuê
-      </a>
-    </div>
-
-    <!-- MENU: ĐĂNG BÀI -->
-    <div class="menu-section">
-      <div class="section-title">Đăng Bài</div>
-      <a href="{{ route('posts.index') }}" class="menu-item {{ request()->routeIs('posts.index') ? 'active' : '' }}">
-        <i data-lucide="list"></i>QL Tin
-      </a>
-      <a href="{{ route('posts.create') }}" class="menu-item {{ request()->routeIs('posts.create') ? 'active' : '' }}">
-        <i data-lucide="plus-square"></i>Đăng Tin
-      </a>
-    </div>
-
-    <!-- MENU: THỐNG KÊ -->
-    <div class="menu-section">
-      <div class="section-title">Thống Kê</div>
-      <a href="#" class="menu-item">
-        <i data-lucide="file-text"></i>Hóa Đơn
-      </a>
-      <a href="#" class="menu-item">
-        <i data-lucide="bar-chart"></i>Báo Cáo
-      </a>
-    </div>
-  </div>
-
-  <!-- BOTTOM BUTTONS -->
-  <div class="button-group">
-   <a href="#" class="btn-side btn-green">
+    <div class="button-group">
+    <a href="{{ route('chat.index') }}" class="btn-side btn-green">
   <i data-lucide="message-square-dots"></i> Tin nhắn
 </a>
 
-<form method="POST" action="{{ route('logout') }}">
-  @csrf
-  <button type="submit" class="btn-side btn-gray">
-    <i data-lucide="log-out"></i> Đăng xuất
-  </button>
-</form>
-
-  </div>
-</div>
-
-
-
-<!-- MAIN -->
-<div class="main">
-  <h1>Danh sách Phòng Trọ – {{ $house->name }}</h1>
-
-  <div class="rooms-header">
-    <h2 style="margin:0;font-size:20px;font-weight:600">Phòng trọ</h2>
-    <a href="{{ route('rooms.create', $house->id) }}">Thêm phòng</a>
+      <form method="POST" action="{{ route('logout') }}">
+        @csrf
+        <button type="submit" class="btn-side btn-gray">
+          <i data-lucide="log-out"></i> Đăng xuất
+        </button>
+      </form>
+    </div>
   </div>
 
-  <div class="rooms-list">
-    @forelse($house->rooms as $room)
-      <div class="room-card">
-        <div class="room-info">
-          <span><strong>Tên phòng:</strong> {{ $room->name }}</span>
-          <span><strong>Diện tích:</strong> {{ $room->area }} m²</span>
-          <span><strong>Số người tối đa:</strong> {{ $room->capacity }} người</span>
-          <span><strong>Tầng:</strong> {{ $room->floor }}</span>
-          <span><strong>Tiền thuê:</strong> {{ number_format($room->price,0,',','.') }} VND</span>
+  <!-- MAIN -->
+  <div class="main">
+    <h1>
+    Chọn Nhà Trọ
+    
+    </h1>
+
+    @forelse($houses as $house)
+      @php
+        $thumb = optional($house->images->first())->image_url ?? 'https://via.placeholder.com/140x100';
+      @endphp
+      <div class="card">
+        <div class="card-left">
+          <img src="{{ asset('storage/'.$thumb) }}" class="thumb" alt="Ảnh">
+          <div class="info">
+            <h3>{{ $house->name }}</h3>
+            <p><strong>Địa chỉ:</strong> {{ $house->address->house_number }}, {{ $house->address->street_name }}, {{ $house->address->ward->name ?? '' }}, {{ $house->address->district->name ?? '' }}</p>
+            <p><strong>Diện tích:</strong> {{ $house->min_area }} - {{ $house->max_area }} m²</p>
+            <p><strong>Giá thuê:</strong> {{ number_format($house->min_rent) }}₫ - {{ number_format($house->max_rent) }}₫</p>
+            <p><strong>Cập nhật:</strong> {{ $house->updated_at->format('H:i d/m/Y') }}</p>
+          </div>
         </div>
-
-        <div class="room-actions">
-          <form action="{{ route('rooms.destroy', [$house->id,$room->id]) }}" method="POST" onsubmit="return confirm('Xóa phòng này?');">
+        <div class="actions">
+          <a href="{{ route('rooms.i3ndex', $house->id) }}" class="btn rooms-btn">Danh sách phòng</a>
+       
+          <a href="{{ route('rooms.create', $house->id) }}" class="btn room-btn">+ Thêm phòng</a>
+          <form method="POST" action="{{ route('boarding-houses.destroy', $house->id) }}" onsubmit="return confirm('Xoá nhà trọ này?');">
             @csrf @method('DELETE')
-            <button class="btn btn-delete">Xóa</button>
+          
           </form>
-          <a href="{{ route('rooms.edit', [$house->id,$room->id]) }}" class="btn btn-edit">Cập nhật</a>
-          <a href="{{ route('rooms.payments', [$house->id,$room->id]) }}" class="btn btn-history">Lịch sử thanh toán</a>
         </div>
       </div>
     @empty
-      <p>Chưa có phòng trọ nào.</p>
+      <p>Hiện bạn chưa có nhà trọ nào.</p>
     @endforelse
   </div>
-</div>
 
-<script>
-  lucide.createIcons();
-</script>
+  <script>
+    lucide.createIcons();
+  </script>
 </body>
 </html>

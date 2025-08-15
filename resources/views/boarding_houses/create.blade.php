@@ -112,11 +112,22 @@
   <div>
     <!-- PROFILE -->
     <div class="profile">
-      <img src="#" alt="avatar">
-      <div class="profile-name">
-        {{ optional(auth()->user())->first_name ?? optional(auth()->user())->username ?? 'Khách' }}
-      </div>
-    </div>
+  @php
+    $user = auth()->user();
+    $avatarPath = $user ? 'storage/users/' . $user->id . '.jpg' : null;
+    $hasAvatar = $avatarPath && file_exists(public_path($avatarPath));
+  @endphp
+
+  <img 
+    src="{{ $hasAvatar ? asset($avatarPath) : 'https://via.placeholder.com/48' }}" 
+    alt="avatar"
+    style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;"
+  >
+
+  <div class="profile-name">
+    {{ $user->first_name ?? $user->username ?? 'Khách' }}
+  </div>
+</div>
 
     <!-- MENU: TRANG CHỦ -->
     <div class="menu-section">
@@ -134,7 +145,7 @@
       <a href="{{ route('rooms.index', session('current_house_id') ?? 1) }}" class="menu-item {{ request()->routeIs('rooms.*') ? 'active' : '' }}">
         <i data-lucide="bed-double"></i>QL Phòng
       </a>
-      <a href="#" class="menu-item">
+      <a href="{{ route('tenants.index') }}" class="menu-item">
         <i data-lucide="users"></i>QL Người Thuê
       </a>
     </div>
@@ -153,10 +164,10 @@
     <!-- MENU: THỐNG KÊ -->
     <div class="menu-section">
       <div class="section-title">Thống Kê</div>
-      <a href="#" class="menu-item">
+      <a href="{{ route('bills.index') }}" class="menu-item">
         <i data-lucide="file-text"></i>Hóa Đơn
       </a>
-      <a href="#" class="menu-item">
+      <a href="{{ route('reports.index') }}" class="menu-item">
         <i data-lucide="bar-chart"></i>Báo Cáo
       </a>
     </div>
@@ -164,9 +175,10 @@
 
   <!-- BOTTOM BUTTONS -->
   <div class="button-group">
-    <a href="#" class="btn-side btn-green">
-      <i data-lucide="message-square-dots"></i> Tin nhắn
-    </a>
+  <a href="{{ route('chat.index') }}" class="btn-side btn-green">
+  <i data-lucide="message-square-dots"></i> Tin nhắn
+</a>
+
     <form method="POST" action="{{ route('logout') }}">
       @csrf
       <button type="submit" class="btn-side btn-gray">
@@ -178,142 +190,148 @@
 
   <!-- Main -->
   <div class="main">
-    <h1>Thêm Nhà Trọ Mới</h1>
+  <h1>Thêm Nhà Trọ Mới</h1>
 
-    @if(session('success'))
-      <div class="alert alert-success">{{ session('success') }}</div>
+  @if(session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+  @endif
+
+  @if($errors->any())
+    <div class="alert alert-danger"><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
+  @endif
+
+  {{-- Form để chọn tỉnh / quận / phường bằng query string --}}
+  {{-- Form để chọn tỉnh / quận bằng query string --}}
+<form method="GET" action="{{ route('boarding-houses.create') }}">
+  <div class="form-row">
+    <div class="form-group">
+      <label>Tỉnh/Thành phố</label>
+      <select name="province_id" onchange="this.form.submit()" required>
+        <option value="">-- Chọn Tỉnh --</option>
+        @foreach($provinces as $p)
+          <option value="{{ $p->province_id }}" {{ request('province_id') == $p->province_id ? 'selected' : '' }}>
+            {{ $p->name }}
+          </option>
+        @endforeach
+      </select>
+    </div>
+
+    @if(request('province_id'))
+      <div class="form-group">
+        <label>Quận/Huyện</label>
+        <select name="district_id" onchange="this.form.submit()" required>
+          <option value="">-- Chọn Quận --</option>
+          @foreach($districts as $d)
+            <option value="{{ $d->district_id }}" {{ request('district_id') == $d->district_id ? 'selected' : '' }}>
+              {{ $d->name }}
+            </option>
+          @endforeach
+        </select>
+      </div>
     @endif
-    @if($errors->any())
-      <div class="alert alert-danger"><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
-    @endif
-
-    <form action="{{ route('boarding-houses.store') }}" method="POST" enctype="multipart/form-data">
-      @csrf
-
-      <div class="form-group">
-        <label>Tên nhà trọ</label>
-        <input name="name" value="{{ old('name') }}" required>
-      </div>
-
-      <div class="form-group">
-        <label>Mô tả</label>
-        <textarea name="description" rows="3">{{ old('description') }}</textarea>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>Giá điện (VNĐ/kWh)</label>
-          <input type="number" name="electricity_price" value="{{ old('electricity_price') }}" required>
-        </div>
-        <div class="form-group">
-          <label>Giá nước (VNĐ/m³)</label>
-          <input type="number" name="water_price" value="{{ old('water_price') }}" required>
-        </div>
-        <div class="form-group">
-          <label>Chi phí khác</label>
-          <input type="number" name="other_price" value="{{ old('other_price') }}">
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>Tỉnh/Thành phố</label>
-          <select id="province" name="province_id" required>
-            <option value="">-- Chọn Tỉnh --</option>
-            @foreach($provinces as $p)
-              <option value="{{ $p->province_id }}">{{ $p->name }}</option>
-            @endforeach
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Quận/Huyện</label>
-          <select id="district" name="district_id" required>
-            <option value="">-- Chọn Quận --</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Phường/Xã</label>
-          <select id="ward" name="wards_id" required>
-            <option value="">-- Chọn Phường --</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>Số nhà</label>
-          <input name="house_number" value="{{ old('house_number') }}" required>
-        </div>
-        <div class="form-group">
-          <label>Tên đường</label>
-          <input name="street_name" value="{{ old('street_name') }}" required>
-        </div>
-        <div class="form-group">
-          <label>Địa chỉ đầy đủ</label>
-          <input name="full_address" value="{{ old('full_address') }}">
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>Diện tích tối thiểu (m²)</label>
-          <input type="number" name="min_area" value="{{ old('min_area') }}" required>
-        </div>
-        <div class="form-group">
-          <label>Diện tích tối đa (m²)</label>
-          <input type="number" name="max_area" value="{{ old('max_area') }}" required>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label>Giá thuê thấp nhất (VNĐ)</label>
-          <input type="number" name="min_rent" value="{{ old('min_rent') }}" required>
-        </div>
-        <div class="form-group">
-          <label>Giá thuê cao nhất (VNĐ)</label>
-          <input type="number" name="max_rent" value="{{ old('max_rent') }}" required>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Hình ảnh (tối đa 10 ảnh)</label>
-        <input type="file" name="images[]" multiple accept="image/*">
-      </div>
-
-      <button class="submit-btn">Tạo Nhà Trọ</button>
-    </form>
   </div>
+</form>
+
+{{-- Form chính --}}
+<form action="{{ route('boarding-houses.store') }}" method="POST" enctype="multipart/form-data">
+  @csrf
+
+  {{-- Chỉ còn 1 dropdown Phường/Xã ở đây --}}
+  <div class="form-group">
+    <label>Phường/Xã</label>
+    <select name="wards_id" required>
+      <option value="">-- Chọn Phường --</option>
+      @foreach($wards as $w)
+        <option value="{{ $w->ward_id }}" {{ old('wards_id') == $w->ward_id ? 'selected' : '' }}>
+          {{ $w->name }}
+        </option>
+      @endforeach
+    </select>
+  </div>
+
+  {{-- Giữ lại tỉnh và quận để lưu khi submit --}}
+  <input type="hidden" name="province_id" value="{{ request('province_id') }}">
+  <input type="hidden" name="district_id" value="{{ request('district_id') }}">
+
+    <div class="form-group">
+      <label>Tên nhà trọ</label>
+      <input name="name" value="{{ old('name') }}" required>
+    </div>
+
+    <div class="form-group">
+      <label>Mô tả</label>
+      <textarea name="description" rows="3">{{ old('description') }}</textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Giá điện (VNĐ/kWh)</label>
+        <input type="number" name="electricity_price" value="{{ old('electricity_price') }}" required>
+      </div>
+      <div class="form-group">
+        <label>Giá nước (VNĐ/m³)</label>
+        <input type="number" name="water_price" value="{{ old('water_price') }}" required>
+      </div>
+      <div class="form-group">
+        <label>Chi phí khác</label>
+        <input type="number" name="other_price" value="{{ old('other_price') }}">
+      </div>
+    </div>
+
+   
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Số nhà</label>
+        <input name="house_number" value="{{ old('house_number') }}" required>
+      </div>
+      <div class="form-group">
+        <label>Tên đường</label>
+        <input name="street_name" value="{{ old('street_name') }}" required>
+      </div>
+      <div class="form-group">
+        <label>Địa chỉ đầy đủ</label>
+        <input name="full_address" value="{{ old('full_address') }}">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Diện tích tối thiểu (m²)</label>
+        <input type="number" name="min_area" value="{{ old('min_area') }}" required>
+      </div>
+      <div class="form-group">
+        <label>Diện tích tối đa (m²)</label>
+        <input type="number" name="max_area" value="{{ old('max_area') }}" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Giá thuê thấp nhất (VNĐ)</label>
+        <input type="number" name="min_rent" value="{{ old('min_rent') }}" required>
+      </div>
+      <div class="form-group">
+        <label>Giá thuê cao nhất (VNĐ)</label>
+        <input type="number" name="max_rent" value="{{ old('max_rent') }}" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Hình ảnh (tối đa 10 ảnh)</label>
+      <input type="file" name="images[]" multiple accept="image/*">
+    </div>
+
+    <button class="submit-btn">Tạo Nhà Trọ</button>
+  </form>
+</div>
+
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-const districtEl = $('#district');
-const wardEl     = $('#ward');
-
-$('#province').on('change',function(){
-    const id = $(this).val();
-    districtEl.html('<option>Đang tải…</option>');
-    wardEl.html('<option value="">-- Chọn Phường --</option>');
-    if(!id) return districtEl.html('<option value="">-- Chọn Quận --</option>');
-    $.get(`/api/districts/${id}`,res=>{
-        let html='<option value="">-- Chọn Quận --</option>';
-        res.forEach(i=>html+=`<option value="${i.id}">${i.name}</option>`);
-        districtEl.html(html);
-    });
-});
-
-districtEl.on('change',function(){
-    const id=$(this).val();
-    wardEl.html('<option>Đang tải…</option>');
-    if(!id) return wardEl.html('<option value="">-- Chọn Phường --</option>');
-    $.get(`/api/wards/${id}`,res=>{
-        let html='<option value="">-- Chọn Phường --</option>';
-        res.forEach(i=>html+=`<option value="${i.id}">${i.name}</option>`);
-        wardEl.html(html);
-    });
-});
-lucide.createIcons();
+  lucide.createIcons();
 </script>
+
 
 </body>
 </html>

@@ -11,7 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/*', // Loại trừ tất cả các route bắt đầu bằng /webhooks/
+            // 'sepay/notify', // Hoặc bạn có thể ghi rõ đường dẫn chính xác
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

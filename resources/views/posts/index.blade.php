@@ -196,12 +196,23 @@
 <body>
 <div class="sidebar">
   <div>
-    <div class="profile">
-      <img src="#" alt="avatar">
-      <div class="profile-name">
-        {{ optional(auth()->user())->first_name ?? optional(auth()->user())->username ?? 'Khách' }}
-      </div>
-    </div>
+  <div class="profile">
+  @php
+    $user = auth()->user();
+    $avatarPath = $user ? 'storage/users/' . $user->id . '.jpg' : null;
+    $hasAvatar = $avatarPath && file_exists(public_path($avatarPath));
+  @endphp
+
+  <img 
+    src="{{ $hasAvatar ? asset($avatarPath) : 'https://via.placeholder.com/48' }}" 
+    alt="avatar"
+    style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;"
+  >
+
+  <div class="profile-name">
+    {{ $user->first_name ?? $user->username ?? 'Khách' }}
+  </div>
+</div>
     <div class="menu-section">
       <a href="{{ route('user.home') }}" class="menu-item {{ request()->routeIs('user.home') ? 'active' : '' }}">
         <i data-lucide="home"></i>Trang Chủ
@@ -215,7 +226,7 @@
       <a href="{{ route('rooms.index', session('current_house_id') ?? 1) }}" class="menu-item {{ request()->routeIs('rooms.*') ? 'active' : '' }}">
         <i data-lucide="bed-double"></i>QL Phòng
       </a>
-      <a href="#" class="menu-item">
+      <a href="{{ route('tenants.index') }}" class="menu-item">
         <i data-lucide="users"></i>QL Người Thuê
       </a>
     </div>
@@ -230,18 +241,19 @@
     </div>
     <div class="menu-section">
       <div class="section-title">Thống Kê</div>
-      <a href="#" class="menu-item">
+      <a href="{{ route('bills.index') }}" class="menu-item">
         <i data-lucide="file-text"></i>Hóa Đơn
       </a>
-      <a href="#" class="menu-item">
+      <a href="{{ route('reports.index') }}" class="menu-item">
         <i data-lucide="bar-chart"></i>Báo Cáo
       </a>
     </div>
   </div>
   <div class="button-group">
-    <a href="#" class="btn-side btn-green">
-      <i data-lucide="message-square-dots"></i> Tin nhắn
-    </a>
+  <a href="{{ route('chat.index') }}" class="btn-side btn-green">
+  <i data-lucide="message-square-dots"></i> Tin nhắn
+</a>
+
     <form method="POST" action="{{ route('logout') }}">
       @csrf
       <button type="submit" class="btn-side btn-gray">
@@ -250,37 +262,50 @@
     </form>
   </div>
 </div>
-<div class="main">
-  <h1>
-    Danh sách bài viết
-    <a href="{{ route('posts.create') }}" class="btn btn-primary" style="text-decoration: none; text-align: center;">+ Thêm bài viết</a>
-  </h1>
-  @foreach ($posts as $post)
-  <div class="post">
-    <div style="display: flex;">
-      <img src="{{ $post->image_url ?? 'https://via.placeholder.com/140x100' }}" alt="Ảnh bài viết">
-      <div class="post-info">
-        <h3>{{ $post->title }}</h3>
-        <p><strong>Địa chỉ:</strong> {{ $post->address }}</p>
-        <p><strong>Diện tích:</strong> {{ $post->min_area }} - {{ $post->max_area }} m²</p>
-        <p><strong>Giá thuê:</strong> {{ number_format($post->min_rent) }}₫ - {{ number_format($post->max_rent) }}₫</p>
-        <p><strong>Cập nhật:</strong> {{ $post->updated_at->format('H:i d/m/Y') }}</p>
-      </div>
-    </div>
-    <div class="action-buttons">
-      <a href="{{ route('posts.edit', $post->id) }}" class="edit-btn">Sửa</a>
-      <form method="POST" action="{{ route('posts.destroy', $post->id) }}">
-        @csrf
-        @method('DELETE')
-        <button type="submit" class="delete-btn" onclick="return confirm('Bạn có chắc muốn xóa bài này không?')">
-          Xóa
-        </button>
-      </form>
+  <div class="main">
+    <h1>
+      Danh sách bài viết
+      <a href="{{ route('posts.create') }}" class="btn btn-primary" style="text-decoration: none; text-align: center;">+ Thêm bài viết</a>
+    </h1>
+    @foreach ($posts as $post)
+<div class="post">
+  <div style="display: flex;">
+
+    {{-- SỬA LẠI ĐOẠN HIỂN THỊ ẢNH --}}
+    @if ($post->images->isNotEmpty())
+      <img src="{{ asset('storage/' . $post->images->first()->image_url) }}" alt="Ảnh bài viết">
+    @else
+      <img src="https://via.placeholder.com/140x100" alt="Không có ảnh">
+    @endif
+    {{-- KẾT THÚC SỬA --}}
+
+    <div class="post-info">
+      <h3>{{ $post->title }}</h3>
+      <p><strong>Mô tả:</strong> {{ $post->description }}</p>
+      <p><strong>Địa chỉ:</strong> {{ $post->boardingHouse?->address?->full_address ?? 'Chưa có' }}</p>
+      <p><strong>Diện tích:</strong> {{ $post->area }} m²</p>
+      <p><strong>Giá thuê:</strong> {{ number_format($post->prices) }}₫ </p>
+      <p><strong>Cập nhật:</strong> {{ $post->updated_at->format('H:i d/m/Y') }}</p>
     </div>
   </div>
+  <div class="action-buttons">
+    <a href="{{ route('posts.edit', $post->id) }}" class="edit-btn">Sửa</a>
+    <form method="POST" action="{{ route('posts.destroy', $post->id) }}">
+      @csrf
+      @method('DELETE')
+      <button type="submit" class="delete-btn" onclick="return confirm('Bạn có chắc muốn xóa bài này không?')">
+        Xóa
+      </button>
+    </form>
+  </div>
+</div>
 @endforeach
 
+{{-- Đừng quên thêm dòng này để hiển thị các nút phân trang --}}
+<div class="pagination-links" style="margin-top: 20px;">
+    {{ $posts->links() }}
 </div>
+  </div>
 <script>
   lucide.createIcons();
 </script>

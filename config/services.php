@@ -34,5 +34,10 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+   'sepay' => [
+        'bank_code'  => env('SEPAY_BANK_CODE'),
+        'account_no' => env('SEPAY_ACCOUNT_NO'),
+        'template'   => env('SEPAY_TEMPLATE', 'compact2'),
+    ],
 
 ];

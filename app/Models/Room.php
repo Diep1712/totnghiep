@@ -18,6 +18,7 @@ class Room extends Model
         'area',
         'price',
         'name',
+        'creator_id',
         'capacity',
         'description',
         'boarding_house_id',
@@ -34,16 +35,26 @@ class Room extends Model
         'status' => 'integer',
     ];
 
+   
     public function boardingHouse()
     {
-        return $this->belongsTo(BoardingHouse::class);
+        return $this->belongsTo(BoardingHouse::class, 'boarding_house_id');
     }
     public function users()
-{
-    return $this->belongsToMany(User::class, 'room_users')
-                ->withPivot('status')
-                ->withTimestamps();
-}
+    {
+        return $this->belongsToMany(User::class, 'room_users', 'room_id', 'user_id');
+    }
 
-
+    /**
+     * Lấy danh sách hóa đơn của phòng.
+     */
+    public function bills()
+    {
+        return $this->hasMany(Bill::class);
+    }
+    public function creator()
+    {
+        // Một phòng 'thuộc về' một User (người tạo) qua cột 'creator_id'
+        return $this->belongsTo(User::class, 'creator_id');
+    }
 }

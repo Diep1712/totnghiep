@@ -4,54 +4,75 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Post extends Model
 {
     use HasFactory;
 
+    /**
+     * Tên bảng trong cơ sở dữ liệu.
+     *
+     * @var string
+     */
     protected $table = 'posts';
 
+    /**
+     * Các thuộc tính có thể được gán hàng loạt.
+     *
+     * @var array
+     */
     protected $fillable = [
-        'boarding_house_id','title','image_url','address',
-        'electricity_price','water_price','other_price',
-        'name','user_id','max_rent','min_rent',
-        'max_area','min_area','type','status',
+        'boarding_house_id',
+        'title',
+        'description',
+        'user_id',
+        'prices',
+        'area',
+        'type',
+        'status',
     ];
 
+    /**
+     * Chuyển đổi kiểu dữ liệu cho các thuộc tính.
+     *
+     * @var array
+     */
     protected $casts = [
-        'electricity_price' => 'integer',
-        'water_price'       => 'integer',
-        'other_price'       => 'integer',
-        'max_rent'          => 'integer',
-        'min_rent'          => 'integer',
-        'max_area'          => 'integer',
-        'min_area'          => 'integer',
-        'type'              => 'integer',
-        'status'            => 'integer',
+        'prices' => 'integer',
+        'area'   => 'integer',
+        'type'   => 'integer',
+        'status' => 'integer',
     ];
 
-    /* ---------- Quan hệ ---------- */
-    public function boardingHouse()
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships / Các mối quan hệ
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Lấy nhà trọ mà bài viết này thuộc về.
+     */
+    public function boardingHouse(): BelongsTo
     {
-        return $this->belongsTo(BoardingHouse::class);
+        return $this->belongsTo(BoardingHouse::class, 'boarding_house_id');
     }
 
-    public function user()
+    /**
+     * Lấy người dùng đã tạo bài viết này.
+     */
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
-    /** Đa hình: Post -> images */
-    public function images()
+    /**
+     * Lấy tất cả hình ảnh của bài viết (quan hệ đa hình).
+     */
+    public function images(): MorphMany
     {
-        return $this->morphMany(Image::class, 'imageable'); // chuẩn Laravel
-    }
-
-    /** Bài viết được người dùng yêu thích */
-    public function favoritedBy()
-    {
-        return $this->belongsToMany(User::class, 'favorite_posts')
-                    ->withTimestamps();
+        return $this->morphMany(Image::class, 'imageable');
     }
 }
-

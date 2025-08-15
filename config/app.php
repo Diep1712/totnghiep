@@ -123,4 +123,13 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+'aliases' => [
+    'App' => Illuminate\Support\Facades\App::class,
+    'Arr' => Illuminate\Support\Arr::class,
+    'Artisan' => Illuminate\Support\Facades\Artisan::class,
+    'QrCode' => SimpleSoftwareIO\QrCode\Facades\QrCode::class,
+    'Excel' => Maatwebsite\Excel\Facades\Excel::class,
+],
+
+
 ];

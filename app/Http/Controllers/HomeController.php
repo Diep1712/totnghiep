@@ -8,7 +8,7 @@ use App\Models\FavoritePost;
 
 class HomeController extends Controller
 {
- public function index()
+    public function index()
 {
     $sales = Post::with('boardingHouse')->latest()->get();
     $favoriteIds = [];
@@ -19,7 +19,17 @@ class HomeController extends Controller
             ->toArray();
     }
 
-    return view('index', compact('sales', 'favoriteIds'));
+    // Lấy banner
+    $bannerFiles = glob(public_path('storage/banners/*'));
+    $banners = [];
+    foreach ($bannerFiles as $file) {
+        $banners[] = asset('storage/banners/' . basename($file));
+    }
+
+    // ✅ Khởi tạo biến rents để tránh lỗi Undefined variable
+    $rents = []; // hoặc có thể là Post::where('type', 'rent')->get();
+
+    return view('index', compact('sales', 'favoriteIds', 'banners', 'rents'));
 }
 
 }

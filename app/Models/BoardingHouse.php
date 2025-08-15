@@ -43,4 +43,18 @@ class BoardingHouse extends Model
     {
         return $this->hasMany(Room::class, 'boarding_house_id');
     }
+    public function tenants()
+{
+    // Đây là một mối quan hệ phức tạp: BoardingHouse -> hasMany -> Room -> belongsToMany -> User
+    // Chúng ta sẽ xây dựng một truy vấn để lấy ra tất cả User liên quan.
+    return $this->hasManyThrough(
+        \App\Models\User::class, 
+        \App\Models\Room::class,
+        'boarding_house_id', // Khóa ngoại trên bảng rooms
+        'id',                // Khóa ngoại trên bảng users (trong bảng room_users)
+        'id',                // Khóa chính trên bảng boarding_houses
+        'id'                 // Khóa chính trên bảng rooms
+    )->join('room_users', 'users.id', '=', 'room_users.user_id')
+     ->whereColumn('rooms.id', 'room_users.room_id');
+}
 }

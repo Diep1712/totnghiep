@@ -18,6 +18,8 @@ class Image extends Model
     ];
 
     protected $casts = [ 'status' => 'boolean' ];
-
-    public function imageable() { return $this->morphTo(); }
+    public function imageable()
+    {
+        return $this->morphTo();
+    }
 }

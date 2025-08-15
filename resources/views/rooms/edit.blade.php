@@ -262,11 +262,23 @@
   <div>
     <!-- PROFILE -->
     <div class="profile">
-      <img src="#" alt="avatar">
-      <div class="profile-name">
-        {{ optional(auth()->user())->first_name ?? optional(auth()->user())->username ?? 'Khách' }}
-      </div>
-    </div>
+  @php
+    $user = auth()->user();
+    $avatarPath = $user ? 'storage/users/' . $user->id . '.jpg' : null;
+    $hasAvatar = $avatarPath && file_exists(public_path($avatarPath));
+  @endphp
+
+  <img 
+    src="{{ $hasAvatar ? asset($avatarPath) : 'https://via.placeholder.com/48' }}" 
+    alt="avatar"
+    style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;"
+  >
+
+  <div class="profile-name">
+    {{ $user->first_name ?? $user->username ?? 'Khách' }}
+  </div>
+</div>
+
 
     <!-- MENU: TRANG CHỦ -->
     <div class="menu-section">
@@ -284,7 +296,7 @@
       <a href="{{ route('rooms.index', session('current_house_id') ?? 1) }}" class="menu-item {{ request()->routeIs('rooms.*') ? 'active' : '' }}">
         <i data-lucide="bed-double"></i>QL Phòng
       </a>
-      <a href="#" class="menu-item">
+      <a href="{{ route('tenants.index') }}" class="menu-item">
         <i data-lucide="users"></i>QL Người Thuê
       </a>
     </div>
@@ -303,10 +315,10 @@
     <!-- MENU: THỐNG KÊ -->
     <div class="menu-section">
       <div class="section-title">Thống Kê</div>
-      <a href="#" class="menu-item">
+      <a href="{{ route('bills.index') }}" class="menu-item">
         <i data-lucide="file-text"></i>Hóa Đơn
       </a>
-      <a href="#" class="menu-item">
+      <a href="{{ route('reports.index') }}" class="menu-item">
         <i data-lucide="bar-chart"></i>Báo Cáo
       </a>
     </div>
@@ -314,9 +326,10 @@
 
   <!-- BOTTOM BUTTONS -->
   <div class="button-group">
-    <a href="#" class="btn-side btn-green">
-      <i data-lucide="message-square-dots"></i> Tin nhắn
-    </a>
+  <a href="{{ route('chat.index') }}" class="btn-side btn-green">
+  <i data-lucide="message-square-dots"></i> Tin nhắn
+</a>
+
     <form method="POST" action="{{ route('logout') }}">
       @csrf
       <button type="submit" class="btn-side btn-gray">
@@ -375,7 +388,7 @@
       <label>Cư dân hiện tại (tick để giữ/chọn)</label>
       <div class="pill-box">
         @php $selected = old('user_ids', $currentIds ?? []); @endphp
-        @foreach($users as $u)
+        @foreach($availableUsers as $u)
           <label class="pill">
             <input type="checkbox" name="user_ids[]" value="{{ $u->id }}" {{ in_array($u->id, $selected) ? 'checked' : '' }}>
             <span>{{ $u->username }}</span>

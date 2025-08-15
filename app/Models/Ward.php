@@ -9,8 +9,12 @@ class Ward extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'ward_id'; // Thêm dòng này
+    public $incrementing = true;
+    protected $keyType = 'int';
+
     protected $fillable = [
-        'id',           // tuỳ chọn (nếu muốn tự gán id khi seed)
+        'ward_id',
         'district_id',
         'name',
     ];
@@ -22,6 +26,6 @@ class Ward extends Model
 
     public function addresses()
     {
-        return $this->hasMany(Address::class, 'wards_id', 'id');
+        return $this->hasMany(Address::class, 'wards_id', 'ward_id'); // Sửa ở đây
     }
 }

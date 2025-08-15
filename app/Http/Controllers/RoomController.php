@@ -1,148 +1,160 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\BoardingHouse;
-use Illuminate\Http\Request;
 use App\Models\Room;
 use App\Models\User;
-use Illuminate\Support\Facades\DB; 
-
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+// ✅ BƯỚC 1: Thêm use statement cho trait AuthorizesRequests
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class RoomController extends Controller
 {
- public function create(BoardingHouse $house)
-{
-    // Chỉ lấy user thường, bỏ admin/nhân viên v.v.
-    $users = User::where('role', 'user')
-                 ->orderBy('username')
-                 ->get();
+    // ✅ BƯỚC 2: Sử dụng trait trong class
+    use AuthorizesRequests;
 
-    return view('rooms.create', compact('house', 'users'));
-}
+    /**
+     * Hiển thị danh sách các nhà trọ để người dùng chọn.
+     */
+    public function index()
+    {
+        // ✅ CHỈ LẤY NHÀ TRỌ CỦA USER ĐANG ĐĂNG NHẬP
+        $houses = BoardingHouse::where('user_id', Auth::id())
+            ->with([
+                'user:id,first_name',
+                'images:id,imageable_id,image_url',
+                'address.ward:ward_id,name',
+                'address.district:district_id,name',
+            ])->latest('updated_at')->get();
 
-public function store(Request $r, BoardingHouse $house)
+        return view('rooms.index', compact('houses'));
+    }
+
+    /**
+     * Hiển thị danh sách các phòng của một nhà trọ cụ thể.
+     * (Tương đương hàm i3ndex ban đầu của bạn)
+     */
+    public function i3ndex(BoardingHouse $house)
+    {
+        // ✅ KIỂM TRA QUYỀN: User có quyền xem các phòng trong nhà trọ này không?
+        $this->authorize('viewAny', [Room::class, $house]);
+
+        // Tải sẵn thông tin các phòng và người thuê trong từng phòng
+        $house->load('rooms.users');
+
+        return view('rooms.i3ndex', compact('house'));
+    }
+
+    public function create(BoardingHouse $house)
+    {
+        // ✅ KIỂM TRA QUYỀN: User có quyền tạo phòng cho nhà trọ này không?
+        $this->authorize('create', [Room::class, $house]);
+
+        $users = User::where('role', 'user')->orderBy('username')->get();
+        
+        // Lấy danh sách ID người thuê đã có phòng trong nhà trọ này để loại trừ
+        $tenantIdsInHouse = $house->tenants()->pluck('users.id');
+        $availableUsers = $users->whereNotIn('id', $tenantIdsInHouse);
+
+        // Sửa dòng cuối cùng của hàm create
+return view('rooms.create', ['house' => $house, 'users' => $availableUsers]);
+    }
+
+    public function store(Request $request, BoardingHouse $house)
 {
-    $data = $r->validate([
-        'name'      => 'required|string|max:50',
-        'area'      => 'required|integer|min:5',
-        'price'     => 'required|integer|min:0',
-        'capacity'  => 'required|integer|min:1|max:20',
-        'floor'     => 'nullable|integer|min:0|max:200',
-        'status'    => 'required|boolean',
-        'user_ids'  => 'array',             // ⬅️ mảng ID từ checkbox
-        'user_ids.*'=> 'exists:users,id',
+    // ✅ KIỂM TRA QUYỀN
+    $this->authorize('create', [Room::class, $house]);
+
+    $data = $request->validate([
+        'name' => 'required|string|max:50',
+        'area' => 'required|numeric|min:5',
+        'price' => 'required|numeric|min:0',
+        'capacity' => 'required|integer|min:1|max:20',
+        'status' => 'required|boolean',
+        'user_ids' => 'nullable|array',
+        'user_ids.*' => 'exists:users,id',
     ]);
 
-    DB::transaction(function () use ($house, $data) {
+    // ✅ THÊM ID CỦA NGƯỜI TẠO PHÒNG
+    $data['creator_id'] = Auth::id();
 
-        // 1. tạo phòng
+    DB::transaction(function () use ($house, $data) {
+        // Tạo phòng với dữ liệu đã bao gồm creator_id
         $room = $house->rooms()->create($data);
 
-        // 2. nếu có cư dân → gắn pivot
+        // Gán người thuê vào phòng (nếu có)
         if (!empty($data['user_ids'])) {
-            $pivot = collect($data['user_ids'])
-                        ->mapWithKeys(fn($id) => [$id => ['status' => 1]])
-                        ->toArray();
-
-            // insert vào room_users
-            $room->users()->syncWithoutDetaching($pivot);
+            $room->users()->sync($data['user_ids']);
         }
     });
 
     return redirect()
-           ->route('boarding-houses.edit', $house->id)
-           ->with('success', 'Đã thêm phòng và gán cư dân!');
+        // Sửa lỗi chính tả 'i3ndex' thành 'index'
+        ->route('rooms.index', $house->id)
+        ->with('success', 'Đã thêm phòng và gán cư dân!');
 }
 
-   
-
-   
-    public function index(BoardingHouse $house)   // Laravel tự bind ID 19
+    public function edit(BoardingHouse $house, Room $room)
     {
-        $house->load('rooms');                    // lấy danh sách phòng
+        // ✅ KIỂM TRA QUYỀN
+        $this->authorize('update', $room);
+        
+        $users = User::where('role', 'user')->orderBy('username')->get();
+        
+        // Lấy danh sách người thuê đã có phòng trong nhà trọ này (trừ những người đang ở phòng hiện tại)
+        $otherTenantIds = $house->tenants()->where('rooms.id', '!=', $room->id)->pluck('users.id');
+        $availableUsers = $users->whereNotIn('id', $otherTenantIds);
 
-        return view('rooms.index', compact('house'));
+        return view('rooms.edit', compact('house', 'room', 'availableUsers'));
     }
 
+    public function update(Request $request, BoardingHouse $house, Room $room)
+    {
+        // ✅ KIỂM TRA QUYỀN
+        $this->authorize('update', $room);
 
-public function edit(BoardingHouse $house, Room $room)
-{
-    // Bảo vệ: phòng phải thuộc đúng nhà trọ
-    if ($room->boarding_house_id !== $house->id) {
-        return redirect()->route('houses.index')->with('error', 'Phòng này không thuộc nhà trọ bạn đang quản lý!');
-    }
+        $data = $request->validate([
+            'name' => 'required|string|max:50',
+            'area' => 'required|numeric|min:5',
+            'price' => 'required|numeric|min:0',
+            'capacity' => 'required|integer|min:1|max:20',
+            'status' => 'required|boolean',
+            'user_ids' => 'nullable|array',
+            'user_ids.*' => 'exists:users,id',
+        ]);
 
-    // Lấy danh sách người dùng
-    $users = User::where('role', 'user')->orderBy('username')->get();
+        DB::transaction(function () use ($room, $data) {
+            $room->update($data);
+            $room->users()->sync($data['user_ids'] ?? []);
+        });
 
-    return view('rooms.edit', compact('house', 'room', 'users'));
-}
-
-
-public function update(Request $request, BoardingHouse $house, Room $room)
-{
-    // bảo đảm phòng thuộc đúng nhà
-    abort_unless($room->boarding_house_id === $house->id, 404);
-
-    /* ----------- Validate ----------- */
-    $data = $request->validate([
-        'name'      => 'required|string|max:50',
-        'area'      => 'required|numeric|min:5',
-        'price'     => 'required|numeric|min:0',
-        'capacity'  => 'required|integer|min:1|max:20',
-        'floor'     => 'nullable|integer|min:0|max:200',
-        'status'    => 'required|boolean',
-        'user_ids'  => 'array',              // ⬅️ mảng checkbox
-        'user_ids.*'=> 'exists:users,id',
-    ]);
-
-    /* ----------- Cập nhật + Sync cư dân trong 1 transaction ----------- */
-    DB::transaction(function () use ($room, $data) {
-
-        // 1. cập nhật các cột của phòng
-        $room->update($data);
-
-        // 2. đồng bộ danh sách cư dân
-        $pivot = collect($data['user_ids'] ?? [])   // bỏ trống nếu không tick ai
-                    ->mapWithKeys(fn($id) => [$id => ['status' => 1]])
-                    ->toArray();
-
-        // user bị bỏ tick sẽ bị DETACH; user mới tick sẽ ATTACH
-        $room->users()->sync($pivot);
-    });
-
-    return redirect()
-            ->route('rooms.index', $house->id)
+        return redirect()
+            ->route('rooms.i3ndex', $house->id) // Chuyển hướng về trang danh sách phòng
             ->with('success', 'Đã cập nhật phòng & cư dân!');
-}
+    }
 
     public function destroy(BoardingHouse $house, Room $room)
     {
-        abort_unless($room->boarding_house_id === $house->id, 404);
+        // ✅ KIỂM TRA QUYỀN
+        $this->authorize('delete', $room);
 
         $room->delete();
 
         return redirect()
-            ->route('rooms.index', $house->id)
+            ->route('rooms.i3ndex', $house->id) // Chuyển hướng về trang danh sách phòng
             ->with('success', 'Đã xoá phòng!');
     }
 
-     public function payments(BoardingHouse $house, Room $room)
+    public function bills(BoardingHouse $house, Room $room)
     {
-        abort_unless($room->boarding_house_id === $house->id, 404);
+        // ✅ KIỂM TRA QUYỀN
+        $this->authorize('update', $room);
+        
+        $bills = $room->bills()->latest()->get();
 
-        // Lấy danh sách payment của phòng (giả sử có quan hệ payments())
-        // Nếu chưa khai báo, dùng truy vấn thủ công như bên dưới
-        // $payments = $room->payments()->latest()->get();
-
-        $payments = Payment::where('room_id', $room->id)
-                           ->orderByDesc('paid_at')   // sắp xếp ngày thanh toán mới nhất
-                           ->get();
-
-        return view('rooms.payments', [
-            'house'    => $house,
-            'room'     => $room,
-            'payments' => $payments,
-        ]);
+        return view('rooms.bills', compact('house', 'room', 'bills'));
     }
 }
